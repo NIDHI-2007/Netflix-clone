@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Movie</title>
+</head>
+<body>
+    <h1>🎬 Add Movie</h1>
+
+    <form method="POST" enctype="multipart/form-data" class="movie-form">
+        <input type="text" name="title" placeholder="Title" required>
+        <br><br>
+
+        <input type="file" name="poster" accept="image/*" required>
+        <br><br>
+
+        <input type="number" name="year" placeholder="Year" required>
+        <br><br>
+
+        <input type="text" name="rating" placeholder="Rating" required>
+        <br><br>
+
+        <input type="text" name="genre" placeholder="Genre" required>
+        <br><br>
+
+        <textarea name="description" placeholder="Description" required>
+        </textarea>
+        <br><br>
+
+        <input type="text" name="trailer" placeholder="Trailer Link" required>
+        <br><br>
+        
+        <button type="submit">
+            Add Movie
+        </button>
+    </form>
+
+</body>
+</html>

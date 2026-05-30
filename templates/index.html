@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Clone</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+
+<body>
+    {% with messages = get_flashed_messages( with_categories=true ) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show flash-message">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <section class="hero">
+        <nav class="navbar">
+            <div class="nav-left">
+                <h1 class="logo">NETFLIX</h1>
+                <div class="nav-links">
+                    <a href="/"> Home</a>
+                    <a href="/watchlist"> Watchlist</a>
+                    {% if username %}
+
+                    <a href="/profile">Profile</a>
+                    {% endif %}
+                    {% if session.user == "admin@gmail.com" %}
+
+                    <a href="/admin/dashboard">Admin</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="nav-right">
+                <form method="GET" action="/" class="search-form">
+                    <input type="text" name="search" class="search-input" placeholder="Search movies...">
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+
+                {% if username %}
+                <span class="welcome-user">
+                    Hello,{{ username }}
+                </span>
+
+                <a href="/logout">
+                    <button class="signin">
+                        Logout
+                    </button>
+                </a>
+                {% else %}
+
+                <a href="/login">
+                    <button class="signin">
+                        Sign In
+                    </button>
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <div class="mobile-menu" id="mobileMenu">
+            <button class="mobile-signin">
+                Sign In
+            </button>
+
+            <select class="mobile-language">
+                <option>
+                    English
+                </option>
+
+                <option>
+                    Hindi
+                </option>
+            </select>
+        </div>
+
+        <div class="hero-content">
+            <h1>
+                Unlimitedmovies,<br>
+                shows and more
+            </h1>
+
+            <h3>
+                Starts at ₹149.
+                Cancel at any time.
+            </h3>
+
+            <p>
+                Ready to watch?
+                Enter your email to create or restart your membership.
+            </p>
+        </div>
+
+        <form method="POST" action="/get-started" class="email-box">
+            <input type="email" name="email" class="email-input" placeholder="Email address">
+            <button type="submit" class="get-started-btn">
+                Get Started >
+            </button>
+        </form>
+    </section>
+
+    <section class="trending-section">
+        <h2>🔥 Trending Now</h2>
+
+        <div class="trending-row">
+            {% for movie in trending_movies %}
+            <div class="trending-card">
+                <a href="/movie/{{movie.movie_title}}">
+                    <img src="{{ url_for('static',filename='images/' +movie.poster) }}">
+                </a>
+
+                <h4>
+                    {{ movie.movie_title }}
+                </h4>
+
+                <p>
+                    {{ movie.watch_count }}
+                    watches
+                </p>
+
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="movie-section">
+        <h2>
+            ⭐ Top Rated
+        </h2>
+
+        <div class="movie-row">
+            {% for movie in top_rated_movies %}
+            <div class="movie-card">
+                <a href="/movie/{{ movie.title }}">
+                    <img src="{{url_for('static',filename='images/' +movie.poster) }}" alt="{{ movie.title }}">
+                </a>
+
+                <div class="movie-info">
+                    <h4>
+                        {{ movie.title }}
+                    </h4>
+
+                    <p class="movie-meta">
+                        ⭐{{ movie.rating }}
+                        •{{ movie.genre }}
+                    </p>
+                </div>
+
+                <div class="movie-buttons">
+
+                    <button class="watchlist-btn" data-movie="{{ movie.title }}"
+                        data-added="{% if movie.title in watchlist_movies %}true{% else %}false{% endif %}">
+
+                        {% if movie.title in watchlist_movies %}
+                        ✓ Added
+                        {% else %}
+                        + Watchlist
+                        {% endif %}
+
+                    </button>
+
+                    <a href="/favorite/{{ movie.title }}">
+                        <button class="favorite-btn" data-movie="{{ movie.title }}">
+                            ❤️ Favorite
+                        </button>
+                    </a>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="continue-section">
+        <h2>🍿 Continue Watching</h2>
+
+        {% if continue_watching %}
+        <div class="movie-row">
+            {% for movie in continue_watching %}
+            <div class="movie-card">
+                <img src="{{url_for('static',filename='images/' +movie.poster) }}">
+
+                <div class="movie-info">
+                    <h4>{{ movie.movie_title }}</h4>
+
+                    <p class="movie-meta">Resume Watching</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No movies watched yet 🍿</h3>
+            <p>Start watching movies to see them here.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="movie-section">
+        <h2>❤️ My Favorites</h2>
+
+        {% if favorite_movies %}
+        <div class="slider-wrapper">
+
+            <button class="scroll-btn left">&#10094;</button>
+
+            <div class="movie-row">
+                {% for movie in favorite_movies %}
+                <div class="movie-card">
+                    <a href="/movie/{{ movie.movie_title }}">
+                        <img src="{{ url_for('static',filename='images/' ~movie.poster) }}" alt="{{ movie.movie_title }}">
+                    </a>
+
+                    <div class="movie-info">
+                        <h4>{{ movie.movie_title }}</h4>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button class="scroll-btn right">&#10095;</button>
+        </div>
+        {% else %}
+
+        <div class="empty-state">
+            <h3>No favorites yet ❤️</h3>
+            <p>Start adding movies to your favorites.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    {% if recommended_movies %}
+    <section class="movie-section">
+        <h2>🎯 Recommended For You</h2>
+
+        <div class="movie-row">
+            {% for movie in recommended_movies %}
+            <div class="movie-card">
+                <a href="/movie/{{ movie.title }}">
+                    <img src="{{ url_for('static',filename='images/' +movie.poster ) }}">
+                </a>
+
+                <div class="movie-info">
+                    <h4>{{ movie.title }}</h4>
+
+                    <p class="movie-meta">
+                        ⭐{{ movie.rating }}
+                        •{{ movie.genre}}
+                    </p>
+                </div>
+
+                <button class="watchlist-btn" data-movie="{{ movie.title }}" data-added="{% if movie.title in watchlist_movies %}
+true
+{% else %}
+false
+{% endif %}">
+
+                    <a href="/favorite/{{ movie.title }}">
+                        <button class="favorite-btn" data-movie="{{ movie.title }}">
+                    </a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% for genre,genre_movies in genres.items() %}
+    <section class="trending fade-section">
+        <h2>{{ genre }}</h2>
+
+        <div class="slider-wrapper">
+            <button class="scroll-btn left">&#10094;</button>
+
+            <div class="movie-row">
+                {% for movie in genre_movies %}
+                <div class="movie-card">
+                    <a href="/movie/{{ movie.title }}">
+                        <img src="{{  url_for('static',filename='images/' +movie.poster) }}" alt="{{ movie.title }}">
+                    </a>
+
+                    <div class="movie-info">
+                        <h4>{{ movie.title }}</h4>
+
+                        <p class="movie-meta">
+                            ⭐{{ movie.rating }}
+                            •{{ movie.genre }}
+                        </p>
+
+                    </div>
+
+                    <div class="movie-buttons">
+                        <button class="watchlist-btn
+    {% if movie.title in watchlist_movies %}
+    added-btn
+    {% endif %}" data-movie="{{ movie.title }}">
+
+                            {% if movie.title in watchlist_movies %}
+                            ✓ Added
+                            {% else %}
+                            + Watchlist
+                            {% endif %}
+
+                        </button>
+
+                        <a href="/favorite/{{ movie.title }}">
+                            <button class="favorite-btn" data-movie="{{ movie.title }}">
+                                ❤️ Favorite
+                            </button>
+                        </a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <button class="scroll-btn right">&#10095;</button>
+        </div>
+    </section>
+    {% endfor %}
+
+    <section class="reasons fade-section">
+        <h2>More reasons to join</h2>
+
+        <div class="reasons-grid">
+            <div class="reason-card">
+                <h3>Enjoy on your TV</h3>
+                <p>Watch on smart TVs, PlayStation, Xbox and more.</p>
+
+                <div class="icon">
+                    <i class="fa-solid fa-desktop">
+                    </i>
+                </div>
+            </div>
+
+            <div class="reason-card">
+                <h3>Download offline</h3>
+                <p>Save favourites and watch anytime.</p>
+
+                <div class="icon">
+                    <i class="fa-solid fa-download">
+                    </i>
+                </div>
+            </div>
+
+            <div class="reason-card">
+                <h3>Watch everywhere</h3>
+                <p>Stream on mobile,tablet,laptop & TV.</p>
+
+                <div class="icon">
+                    <i class="fa-solid fa-binoculars">
+                    </i>
+                </div>
+            </div>
+
+            <div class="reason-card">
+                <h3>Profiles for kids</h3>
+                <p>Kid-friendly content in one place.</p>
+
+                <div class="icon">
+                    <i class="fa-solid fa-face-smile">
+                    </i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq fade-section">
+        <div class="faq-container">
+            <h2>Frequently Asked Questions</h2>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    What is Netflix?
+                    <span class="icon">
+                        +
+                    </span>
+                </button>
+
+                <div class="faq-answer">
+                    <p>
+                        Netflix is a streaming service that offers TV
+                        shows, movies,
+                        documentaries,
+                        anime and more.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    How much does
+                    Netflix cost?
+
+                    <span class="icon">
+                        +
+                    </span>
+                </button>
+
+                <div class="faq-answer">
+                    <p>
+                        Plans range
+                        from ₹149
+                        to ₹649/month.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    Where can
+                    I watch?
+
+                    <span class="icon">
+                        +
+                    </span>
+                </button>
+
+                <div class="faq-answer">
+                    <p>
+                        Watch anywhere,
+                        anytime on
+                        unlimited devices.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    How do I cancel?
+
+                    <span class="icon">
+                        +
+                    </span>
+                </button>
+
+                <div class="faq-answer">
+                    <p>
+                        Easily cancel
+                        your membership
+                        anytime.
+                    </p>
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <button class="faq-question">
+                    Is Netflix
+                    good for kids?
+
+                    <span class="icon">
+                        +
+                    </span>
+                </button>
+
+                <div class="faq-answer">
+                    <p>
+                        Yes, Netflix
+                        offers a kids
+                        experience with
+                        parental controls.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta">
+        <p class="cta-text">
+            Ready to watch?
+
+            Enter your email
+            to create or
+            restart your
+            membership.
+        </p>
+
+        <div class="cta-form">
+            <input type="email" class="email-input" placeholder="Email address">
+            <button class="get-started-btn">
+                Get Started >
+            </button>
+        </div>
+    </section>
+
+    <footer class="footer fade-section">
+        <div class="footer-container">
+            <p class="footer-top">
+                Questions?
+
+                Call
+
+                <a href="#">
+                    000-800-919-1743
+                </a>
+
+            </p>
+
+            <div class="footer-links">
+                <ul>
+                    <li>
+                        <a href="#">
+                            FAQ
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Investor
+                            Relations
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Privacy
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Speed Test
+                        </a>
+                    </li>
+                </ul>
+
+                <ul>
+                    <li>
+                        <a href="#">
+                            Help Centre
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Jobs
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Cookie
+                            Preferences
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Legal Notices
+                        </a>
+                    </li>
+                </ul>
+
+                <ul>
+                    <li>
+                        <a href="#">
+                            Account
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Ways to Watch
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Corporate
+                            Information
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Only on
+                            Netflix
+                        </a>
+                    </li>
+                </ul>
+
+                <ul>
+                    <li>
+                        <a href="#">
+                            Media Centre
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Terms of Use
+                        </a>
+                    </li>
+
+                    <li>
+                        <a href="#">
+                            Contact Us
+                        </a>
+                    </li>
+                </ul>
+
+            </div>
+
+            <div class="footer-language">
+
+                <select class="language">
+
+                    <option>
+                        English
+                    </option>
+
+                    <option>
+                        Hindi
+                    </option>
+
+                </select>
+
+                <p class="footer-country">
+
+                    Netflix India
+
+                </p>
+
+                <p class="recaptcha-text">
+
+                    This page is
+                    protected by
+                    Google reCAPTCHA
+                    to ensure you're
+                    not a bot.
+
+                    <a href="#">
+                        Learn more.
+                    </a>
+
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static',filename='js/script.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        setTimeout(() => {
+            const alerts =
+                document.querySelectorAll(
+                    ".flash-message"
+                );
+
+            alerts.forEach(
+                alert => {
+                    const bsAlert =
+                        new bootstrap.Alert(
+                            alert
+                        );
+
+                    bsAlert.close();
+                });
+        }, 3000);
+    </script>
+</body>
+</html>

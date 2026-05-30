@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/style.css') }}">
+</head>
+
+<body class="profile-page">
+    <div class="profile-container">
+        <h1>👤 Welcome,{{ username }}</h1>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h2>{{ total_ratings }}</h2>
+
+                <p>Movies Rated ⭐</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ watchlist_count }}</h2>
+                <p>Watchlist 🎬</p>
+            </div>
+
+            <div class="stat-card">
+                <h2>{{ continue_count }}</h2>
+                <p>Continue Watching 🍿</p>
+            </div>
+        </div>
+
+        <div class="recent-section">
+            <h2>Recently Watched 🎥</h2>
+
+            <div class="movie-row">
+                {% for movie in recent_movies %}
+                <div class="movie-card">
+                    <img src="{{ url_for('static',filename='images/' +movie.poster) }}">
+                    <p>{{ movie.movie_title }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="recent-section">
+            <h2>Recently Rated ⭐</h2>
+            {% for rating in recent_ratings %}
+            <div class="rating-card">
+                <p>{{ rating.movie_title }}</p>
+
+                <span>{{ rating.rating }} ⭐</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Movie</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-page">
+    <div class="admin-container">
+        <h1>✏ Edit Movie</h1>
+
+        <form method="POST" class="movie-form">
+            <input type="text" name="title" value= "{{ movie.title }}" required>
+
+            <p style="color:white;">Current Poster:{{ movie.poster }}</p>
+
+            <input type="file" name="poster"accept="image/*">
+
+            <input type="number" name="year" value="{{ movie.year }}"required>
+
+            <input type="text" name="rating" value="{{ movie.rating }}" required>
+
+            <input type="text" name="genre" value="{{ movie.genre }}"required>
+
+            <textarea name="description" required>{{ movie.description }}</textarea>
+
+            <input type="text" name="trailer" value="{{ movie.trailer }}" required>
+
+            <button type="submit">
+                Update Movie
+            </button>
+
+        </form>
+    </div>
+</body>
+</html>

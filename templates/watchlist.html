@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watchlist</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <section class="trending">
+        <h2>My Watchlist</h2>
+        <div class="movie-row">
+            {% for movie in saved_movies %}
+            <div class="movie-card">
+
+                <img src="{{ url_for('static',filename='images/'+ movie.poster) }}">
+                <h3 style="color:white; margin-top:10px;">
+                    {{ movie.movie_title }}
+                </h3>
+
+                <a href="/remove_from_watchlist/{{ movie.id }}">
+                    <button class="watchlist-btn"> Remove</button>
+                </a>
+
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</body>
+</html>

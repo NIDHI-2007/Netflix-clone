@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Admin Dashboard</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="admin-dashboard">
+    <div class="dashboard-container">
+        <div class="dashboard-top">
+            <h1>🎬 Movie Dashboard</h1>
+
+            <a href="/admin/add-movie">
+                <button class="add-movie-btn">+ Add </button>
+            </a>
+        </div>
+
+        <div class="analytics-grid">
+            <div class="analytics-card">
+                <h3>👤 Users</h3>
+                <p>{{ total_users }}</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>🎬 Movies</h3>
+                <p>{{ total_movies }}</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>⭐ Ratings</h3>
+                <p>{{ total_ratings }}</p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>🔥 Most Watched</h3>
+                <p>
+                    {% if most_watched %}
+                    {{ most_watched.movie_title }}
+                    {% else %}
+                    No data
+                    {% endif %}
+                </p>
+            </div>
+
+            <div class="analytics-card">
+                <h3>🏆 Top Rated</h3>
+                <p>
+                    {% if top_rated %}
+                    {{ top_rated.movie_title }}
+                    {% else %}
+                    No data
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="movies-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Poster</th>
+                        <th>Title</th>
+                        <th>Genre</th>
+                        <th>Rating</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for movie in movies %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static',filename='images/' +movie.poster) }}" class="admin-poster">
+                        </td>
+
+                        <td>
+                            {{ movie.title }}
+                        </td>
+
+                        <td>
+                            {{ movie.genre }}
+                        </td>
+
+                        <td>
+                            ⭐{{ movie.rating }}
+                        </td>
+
+                        <td>
+                            <a href="/admin/edit-movie/{{ movie.id }}">
+                                <button class="edit-btn">
+                                    Edit
+                                </button>
+                            </a>
+
+                            <a href="/admin/delete-movie/{{ movie.id }}">
+                                <button class="delete-btn">Delete</button>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
